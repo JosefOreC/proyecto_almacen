@@ -1,17 +1,17 @@
 #Clase Venta
 from datetime import datetime
 from .ve_estado_venta import EstadoVenta
-from ve_tipo_descuento import TipoDescuento
 from .ve_item_venta import ItemVenta
 from src.ventas.excepciones.ve_excepciones import FlujoVentaError, ItemVentaError
 
 class Venta:
     def __init__(self, id_empleado, fecha_inicio:datetime, fecha_fin:datetime=None, items:list[ItemVenta] | None = None
-            ,estado: EstadoVenta = EstadoVenta.EN_PROCESO, id=None , id_cliente=None):
+            ,estado: EstadoVenta = EstadoVenta.EN_PROCESO, id=None , id_cliente=None, version=0):
         self.__id = id
         self.__fecha_inicio = fecha_inicio
         self.__id_empleado = id_empleado
         self.__id_cliente = id_cliente
+        self.__version = version
         if type(estado) != EstadoVenta:
             raise ValueError("El estado debe ser un EstadoVenta")
         self.__estado = estado
