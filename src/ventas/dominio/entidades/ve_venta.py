@@ -2,7 +2,7 @@
 from datetime import datetime
 from .ve_estado_venta import EstadoVenta
 from .ve_item_venta import ItemVenta
-from src.ventas.excepciones.ve_excepciones import FlujoVentaError, ItemVentaError
+from src.ventas.excepciones.ve_excepciones import FlujoVentaError, ItemVentaError, NoItemVenta
 
 class Venta:
     def __init__(self, id_empleado, fecha_inicio:datetime, fecha_fin:datetime=None, items:list[ItemVenta] | None = None
@@ -28,6 +28,8 @@ class Venta:
     def cambiar_cantidad_item(self, id_producto: int, cantidad: int):
         if self.__estado not in [EstadoVenta.EN_PROCESO, EstadoVenta.PENDIENTE]:
             raise FlujoVentaError("La venta no esta en proceso o pendiente")
+        if self.__items == []:
+            raise NoItemVenta("La venta no tiene items")
         for item in self.__items:
             if item.producto.id == id_producto:
                 item.cambiar_cantidad(cantidad)
@@ -37,6 +39,8 @@ class Venta:
     def eliminar_item(self, id_producto: int):
         if self.estado not in [EstadoVenta.EN_PROCESO, EstadoVenta.PENDIENTE]:
             raise FlujoVentaError(f"La venta esta en un estado no modificable: {self.__estado}")
+        if self.__items == []:
+            raise NoItemVenta("La venta no tiene items")
         for i in self.__items:
             if i.producto.id == id_producto:
                 self.__items.remove(i)
