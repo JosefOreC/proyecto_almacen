@@ -26,16 +26,22 @@ class Venta:
         self.__items.append(item)
     
     def cambiar_cantidad_item(self, id_producto: int, cantidad: int):
-        if self.__estado != EstadoVenta.EN_PROCESO:
-            raise FlujoVentaError("La venta no esta en proceso")
+        if self.__estado not in [EstadoVenta.EN_PROCESO, EstadoVenta.PENDIENTE]:
+            raise FlujoVentaError("La venta no esta en proceso o pendiente")
         for item in self.__items:
             if item.producto.id == id_producto:
                 item.cambiar_cantidad(cantidad)
                 return
         raise ItemVentaError("El item no esta en la venta")
 
-    def eliminar_item(self, item: ItemVenta):
-        self.__items.remove(item)
+    def eliminar_item(self, id_producto: int):
+        if self.estado not in [EstadoVenta.EN_PROCESO, EstadoVenta.PENDIENTE]:
+            raise FlujoVentaError(f"La venta esta en un estado no modificable: {self.__estado}")
+        for i in self.__items:
+            if i.producto.id == id_producto:
+                self.__items.remove(i)
+                return
+        raise ItemVentaError("El item no esta en la venta")
     
     def __str__(self):
         return f"{self.__id} {self.__fecha_inicio} {self.__id_empleado} {self.__id_cliente} {self.__total}"
@@ -78,6 +84,8 @@ class Venta:
     def confirmar_venta(self):
         if self.__estado not in [EstadoVenta.EN_PROCESO, EstadoVenta.PENDIENTE]:
             raise FlujoVentaError("La venta no esta en proceso o pendiente")
+        if self.__items == []:
+            raise NoItemVenta("La venta no tiene items")
         self.__estado = EstadoVenta.CONFIRMADA
 
     def forzar_estado(self, estado: EstadoVenta):
